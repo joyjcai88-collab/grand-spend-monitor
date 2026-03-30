@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grant Spend Monitor — Truewind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/style.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="6" fill="#18181b"/>
+            <path d="M7 14h4l3-6 4 12 3-6h4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-text">Grant Spend Monitor</span>
+          <span class="logo-badge">by Truewind</span>
+        </div>
+        <nav class="header-nav">
+          <button class="btn btn-ghost" id="btn-import">Import CSV</button>
+          <button class="btn btn-ghost" id="btn-export">Export Report</button>
+          <button class="btn btn-primary" id="btn-add-grant">+ Add Grant</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Summary Bar -->
+    <section class="summary-bar" id="summary-bar">
+      <div class="summary-card">
+        <span class="summary-label">Active Grants</span>
+        <span class="summary-value" id="total-grants">0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Total Budget</span>
+        <span class="summary-value" id="total-budget">$0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Total Spent</span>
+        <span class="summary-value" id="total-spent">$0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Avg. Health Score</span>
+        <span class="summary-value" id="avg-health">—</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Alerts</span>
+        <span class="summary-value summary-alerts" id="total-alerts">0</span>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Empty State -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="12" width="48" height="40" rx="4" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="16" y1="24" x2="48" y2="24" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="16" y1="32" x2="40" y2="32" stroke="#cbd5e1" stroke-width="2"/>
+            <line x1="16" y1="40" x2="36" y2="40" stroke="#cbd5e1" stroke-width="2"/>
+          </svg>
+        </div>
+        <h2>No grants added yet</h2>
+        <p>Add your first grant to start monitoring spend, compliance, and budget health.</p>
+        <button class="btn btn-primary btn-lg" id="btn-add-first">+ Add Your First Grant</button>
+        <button class="btn btn-ghost btn-lg" id="btn-load-demo" style="margin-top: 8px;">Load Demo Data</button>
+      </div>
+
+      <!-- Grant Cards Grid -->
+      <div class="grants-grid" id="grants-grid"></div>
+    </main>
+
+    <!-- CTA Banner -->
+    <section class="cta-banner" id="cta-banner" style="display:none;">
+      <div class="cta-inner">
+        <div class="cta-text">
+          <h3>Tired of manual entry?</h3>
+          <p>Truewind pulls this data from your ERP automatically and monitors every grant in real time — no manual entry, no stale spreadsheets.</p>
+        </div>
+        <a href="https://www.truewind.ai" target="_blank" class="btn btn-cta">Learn More About Truewind &rarr;</a>
+      </div>
+    </section>
+
+    <!-- Grant Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+      <div class="modal" id="grant-modal">
+        <div class="modal-header">
+          <h2 id="modal-title">Add Grant</h2>
+          <button class="modal-close" id="modal-close">&times;</button>
+        </div>
+        <form id="grant-form" class="modal-body">
+          <input type="hidden" id="grant-id" />
+          <div class="form-row">
+            <div class="form-group">
+              <label for="grant-name">Grant Name <span class="required">*</span></label>
+              <input type="text" id="grant-name" placeholder="e.g., Ford Foundation — Community Health" required />
+            </div>
+            <div class="form-group">
+              <label for="grant-funder">Funder</label>
+              <input type="text" id="grant-funder" placeholder="e.g., Ford Foundation" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="grant-start">Start Date</label>
+              <input type="date" id="grant-start" />
+            </div>
+            <div class="form-group">
+              <label for="grant-end">End Date / Deadline</label>
+              <input type="date" id="grant-end" />
+            </div>
+          </div>
+
+          <div class="line-items-section">
+            <div class="line-items-header">
+              <h3>Budget Line Items</h3>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-add-line">+ Add Line Item</button>
+            </div>
+            <div class="line-items-table-wrap">
+              <table class="line-items-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Budgeted</th>
+                    <th>Actual Spent</th>
+                    <th>Restricted?</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="line-items-body">
+                  <!-- Dynamic rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" id="btn-cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Grant</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- CSV Import Modal -->
+    <div class="modal-overlay" id="csv-modal-overlay">
+      <div class="modal modal-sm" id="csv-modal">
+        <div class="modal-header">
+          <h2>Import CSV</h2>
+          <button class="modal-close" id="csv-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="csv-instructions">Upload a CSV file with columns: <code>Grant Name, Funder, Start Date, End Date, Category, Budgeted, Actual Spent, Restricted</code></p>
+          <div class="file-drop" id="file-drop">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <path d="M20 6v20M12 18l8-8 8 8" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6 28v4a2 2 0 002 2h24a2 2 0 002-2v-4" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <p>Drag & drop a CSV file here, or <label for="csv-file" class="file-link">browse</label></p>
+            <input type="file" id="csv-file" accept=".csv" hidden />
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btn-download-template" style="margin-top:12px;">Download Template CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay" id="detail-modal-overlay">
+      <div class="modal modal-lg" id="detail-modal">
+        <div class="modal-header">
+          <h2 id="detail-modal-title">Grant Detail</h2>
+          <button class="modal-close" id="detail-modal-close">&times;</button>
+        </div>
+        <div class="modal-body" id="detail-modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
